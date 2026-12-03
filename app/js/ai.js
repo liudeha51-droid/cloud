@@ -117,7 +117,11 @@
     cfg = Object.assign({}, DEFAULTS, cfg);
     system += ' Write every human-readable string (explanations, summaries, issues, fixes, folder names, tags) in ' +
       cfg.language + '. Keep brand and service names (e.g. Gmail, GitHub) as they are. Never translate ids.';
-    return cfg.provider === 'ollama' ? callOllama(cfg, system, prompt, schema) : callAnthropic(cfg, system, prompt, schema);
+    switch (cfg.provider) {
+      case 'ollama': return callOllama(cfg, system, prompt, schema);
+      case 'anthropic': return callAnthropic(cfg, system, prompt, schema);
+      default: throw fail('UNSUPPORTED_PROVIDER', 'AI provider is not available');
+    }
   }
 
   const SYSTEM = 'You are the assistant built into CloudVault, a password manager. You only ever see redacted ' +
